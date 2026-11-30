@@ -21,13 +21,15 @@ const PONDERACION = 0.25;
 
 db.medicos.aggregate([
   {
+    // Crea un campo temporal 'consultas_realizadas_2026'
     $set: {
       consultas_realizadas_2026: {
+        // Es una lista creada a partir de filtrar 'consultas'
         $filter: {
           input: "$consultas",
           as: "c",
           cond: {
-            $and: [
+            $and: [ // deben cumplir estos 3 requisitos
               { $eq: ["$$c.estado", "Realizada"] },
               { $gte: ["$$c.fecha", INICIO_ANIO] },
               { $lt: ["$$c.fecha", INICIO_ANIO_SIGUIENTE] }
@@ -37,6 +39,7 @@ db.medicos.aggregate([
       }
     }
   },
+  // La variable temporal creada debe contener al menos una consulta
   { $match: { "consultas_realizadas_2026.0": { $exists: true } } },
   {
     $lookup: {

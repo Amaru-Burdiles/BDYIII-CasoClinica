@@ -1,5 +1,5 @@
 // =====================================================
-// --------- Creación de colecciones y esquema ---------
+// 1. ------- Creación de colecciones y esquema -------
 // =====================================================
 
 use("clinica_privada");
@@ -106,7 +106,7 @@ db.createCollection("medicos", {
 });
 
 // =====================================================
-// ------- Inserción y población de colecciones -------
+// 2. ------ Inserción y población de colecciones ------
 // =====================================================
 
 // ESPECIALIDADES 
@@ -137,29 +137,29 @@ const onco = db.usuarios.findOne({ codigo: "ONCO" })._id;
 
 // MEDICOS: asignando con los alias de ObjectId creados
 db.medicos.insertMany([
-  { rut: "10111222", dv: "3", nombre: "Dr. Tomás Echeverría Vial", fecha_ingreso: ISODate("2008-03-12"), especialidad_id: general },
-  { rut: "11222333", dv: "4", nombre: "Dra. María Soledad Ossa", fecha_ingreso: ISODate("2012-07-01"), especialidad_id: pedia },
-  { rut: "12333444", dv: "5", nombre: "Dr. Gonzalo Undurraga Larraín", fecha_ingreso: ISODate("2015-01-15"), especialidad_id: cardio },
-  { rut: "13444555", dv: "6", nombre: "Dra. Paula Chadwick Errázuriz", fecha_ingreso: ISODate("2019-09-20"), especialidad_id: derma },
-  { rut: "14555666", dv: "7", nombre: "Dr. Ignacio Matte Vicuña", fecha_ingreso: ISODate("2010-11-05"), especialidad_id: trauma },
-  { rut: "15666777", dv: "8", nombre: "Dra. Francisca Edwards Ross", fecha_ingreso: ISODate("2017-04-18"), especialidad_id: gine },
-  { rut: "16777888", dv: "9", nombre: "Dr. Rodrigo Subercaseaux", fecha_ingreso: ISODate("2014-02-10"), especialidad_id: neuro },
-  { rut: "17888999", dv: "K", nombre: "Dra. Camila Cousiño Balmaceda", fecha_ingreso: ISODate("2021-08-14"), especialidad_id: ofta },
-  { rut: "18999000", dv: "1", nombre: "Dr. Matías Izquierdo Huneeus", fecha_ingreso: ISODate("2016-06-30"), especialidad_id: psiqui },
-  { rut: "19000111", dv: "2", nombre: "Dra. Andrea Lira Walker", fecha_ingreso: ISODate("2013-10-12"), especialidad_id: onco },
-  { rut: "10222333", dv: "1", nombre: "Dr. Benjamín Cox Ugarte", fecha_ingreso: ISODate("2009-05-22"), especialidad_id: general },
-  { rut: "11333444", dv: "2", nombre: "Dra. Antonia Donoso Correa", fecha_ingreso: ISODate("2018-01-08"), especialidad_id: pedia },
-  { rut: "12444555", dv: "3", nombre: "Dr. Javier Fontaine Talavera", fecha_ingreso: ISODate("2011-12-03"), especialidad_id: cardio },
-  { rut: "13555666", dv: "4", nombre: "Dra. Beatriz Santa Cruz Rivas", fecha_ingreso: ISODate("2020-03-19"), especialidad_id: derma },
-  { rut: "14666777", dv: "5", nombre: "Dr. Cristián Lyon Prieto", fecha_ingreso: ISODate("2013-07-25"), especialidad_id: trauma },
-  { rut: "15777888", dv: "6", nombre: "Dra. Daniela Zañartu Tocornal", fecha_ingreso: ISODate("2016-09-11"), especialidad_id: gine },
-  { rut: "16888999", dv: "7", nombre: "Dr. Gabriel Ruiz-Tagle Portales", fecha_ingreso: ISODate("2022-02-01"), especialidad_id: neuro },
-  { rut: "17999000", dv: "8", nombre: "Dra. Lucía Ovalle Vergara", fecha_ingreso: ISODate("2014-04-17"), especialidad_id: ofta },
-  { rut: "18000111", dv: "9", nombre: "Dr. Nicolás Irarrázaval Barros", fecha_ingreso: ISODate("2017-11-28"), especialidad_id: psiqui },
-  { rut: "19111222", dv: "0", nombre: "Dra. Valentina Mackenna Besa", fecha_ingreso: ISODate("2019-06-05"), especialidad_id: onco }
+  { rut: "10111222", dv: "3", nombre: "Dr. Tomás Echeverría Vial", fecha_ingreso: ISODate("2008-03-12"), especialidad_id: general, consultas: [] },
+  { rut: "11222333", dv: "4", nombre: "Dra. María Soledad Ossa", fecha_ingreso: ISODate("2012-07-01"), especialidad_id: pedia, consultas: [] },
+  { rut: "12333444", dv: "5", nombre: "Dr. Gonzalo Undurraga Larraín", fecha_ingreso: ISODate("2015-01-15"), especialidad_id: cardio, consultas: [] },
+  { rut: "13444555", dv: "6", nombre: "Dra. Paula Chadwick Errázuriz", fecha_ingreso: ISODate("2019-09-20"), especialidad_id: derma, consultas: [] },
+  { rut: "14555666", dv: "7", nombre: "Dr. Ignacio Matte Vicuña", fecha_ingreso: ISODate("2010-11-05"), especialidad_id: trauma, consultas: [] },
+  { rut: "15666777", dv: "8", nombre: "Dra. Francisca Edwards Ross", fecha_ingreso: ISODate("2017-04-18"), especialidad_id: gine, consultas: [] },
+  { rut: "16777888", dv: "9", nombre: "Dr. Rodrigo Subercaseaux", fecha_ingreso: ISODate("2014-02-10"), especialidad_id: neuro, consultas: [] },
+  { rut: "17888999", dv: "K", nombre: "Dra. Camila Cousiño Balmaceda", fecha_ingreso: ISODate("2021-08-14"), especialidad_id: ofta, consultas: [] },
+  { rut: "18999000", dv: "1", nombre: "Dr. Matías Izquierdo Huneeus", fecha_ingreso: ISODate("2016-06-30"), especialidad_id: psiqui, consultas: [] },
+  { rut: "19000111", dv: "2", nombre: "Dra. Andrea Lira Walker", fecha_ingreso: ISODate("2013-10-12"), especialidad_id: onco, consultas: [] },
+  { rut: "10222333", dv: "1", nombre: "Dr. Benjamín Cox Ugarte", fecha_ingreso: ISODate("2009-05-22"), especialidad_id: general, consultas: [] },
+  { rut: "11333444", dv: "2", nombre: "Dra. Antonia Donoso Correa", fecha_ingreso: ISODate("2018-01-08"), especialidad_id: pedia, consultas: [] },
+  { rut: "12444555", dv: "3", nombre: "Dr. Javier Fontaine Talavera", fecha_ingreso: ISODate("2011-12-03"), especialidad_id: cardio, consultas: [] },
+  { rut: "13555666", dv: "4", nombre: "Dra. Beatriz Santa Cruz Rivas", fecha_ingreso: ISODate("2020-03-19"), especialidad_id: derma, consultas: [] },
+  { rut: "14666777", dv: "5", nombre: "Dr. Cristián Lyon Prieto", fecha_ingreso: ISODate("2013-07-25"), especialidad_id: trauma, consultas: [] },
+  { rut: "15777888", dv: "6", nombre: "Dra. Daniela Zañartu Tocornal", fecha_ingreso: ISODate("2016-09-11"), especialidad_id: gine, consultas: [] },
+  { rut: "16888999", dv: "7", nombre: "Dr. Gabriel Ruiz-Tagle Portales", fecha_ingreso: ISODate("2022-02-01"), especialidad_id: neuro, consultas: [] },
+  { rut: "17999000", dv: "8", nombre: "Dra. Lucía Ovalle Vergara", fecha_ingreso: ISODate("2014-04-17"), especialidad_id: ofta, consultas: [] },
+  { rut: "18000111", dv: "9", nombre: "Dr. Nicolás Irarrázaval Barros", fecha_ingreso: ISODate("2017-11-28"), especialidad_id: psiqui, consultas: [] },
+  { rut: "19111222", dv: "0", nombre: "Dra. Valentina Mackenna Besa", fecha_ingreso: ISODate("2019-06-05"), especialidad_id: onco, consultas: [] }
 ]);
 
-// 10. GENERAR LAS 100 CONSULTAS
+// Genera una lista con 5 consultas para cada medico
 const pacientesBase = [
   "10100100", "10200200", "10300300", "10400400", "10500500",
   "10600600", "10700700", "10800800", "10900900", "11000100",
@@ -229,19 +229,8 @@ db.medicos.insertMany(documentosMedicos);
 db.especialidades.createIndex({ id: 1 }, { unique: true });
 db.medicos.createIndex({ rut: 1 }, { unique: true });
 db.medicos.createIndex({ "consultas.id": 1 }, { unique: true });
-db.pacientes.createIndex({ rut: 1 }, { unique: true });
-db.previsiones.createIndex({ id: 1 }, { unique: true });
-db.regiones.createIndex({ id: 1 }, { unique: true });
-db.clinicas.createIndex({ id: 1 }, { unique: true });
-db.puntajeexperiencia.createIndex({ id: 1 }, { unique: true });
-db.puntajeproductividad.createIndex({ id: 1 }, { unique: true });
-db.clasificacion_medico.createIndex({ id_clase: 1 }, { unique: true });
-db.informe_rendimiento.createIndex(
-  { rut: 1, periodo_filtrado: 1 },
-  { unique: true }
-);
 
-// 13. VALIDAR CANTIDADES CARGADAS
+// VALIDAR CANTIDADES CARGADAS
 print("Especialidades: " + db.especialidades.countDocuments());
 print("Medicos: " + db.medicos.countDocuments());
 print("Pacientes: " + db.pacientes.countDocuments());
@@ -257,3 +246,175 @@ print(
 print("Regiones: " + db.regiones.countDocuments());
 print("Clinicas: " + db.clinicas.countDocuments());
 print("INIT FINALIZADO");
+
+// CONSULTAS
+db.Medicos.updateOne(
+  { rut: "12.345.678-9" }, // Filtro por RUT del médico
+  [
+    {
+      $set: {
+        consultas: {
+          // Concatena (inserta) las nuevas consultas al arreglo 'consultas' 
+          $concatArrays: [
+            {
+              // Recorre y filtra el arreglo de 'nuevas consultas'
+              $filter: {
+                input: nuevasConsultas,
+                as: "nueva",
+                cond: {
+                  // Verifica que NO exista ninguna consulta actual con el mismo rutPaciente Y fecha
+                  $not: {
+                    $anyElementTrue: {
+                      $map: {
+                        input: "$consultas",
+                        as: "existente",
+                        in: {
+                          $and: [
+                            { $eq: ["$$existente.paciente_rut", "$$nueva.paciente_rut"] },
+                            { $eq: ["$$existente.fecha", "$$nueva.fecha"] }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+)
+
+// =====================================================
+// 3. ------------ Consultas de agregación -------------
+// =====================================================
+
+use("clinica_privada");
+const ANIO_INFORME = 2026;
+const INICIO_ANIO = new Date("2026-01-01T00:00:00Z");
+const INICIO_ANIO_SIGUIENTE = new Date("2027-01-01T00:00:00Z");
+const FECHA_CORTE = new Date();
+const PONDERACION = 0.25;
+
+/* ============================================================
+   CONSULTA 1
+   Medicos con atenciones realizadas durante 2026.
+   Muestra especialidad, puntaje y cantidad de atenciones.
+   ============================================================ */
+
+use("clinica_privada");
+db.medicos.aggregate([
+  {
+    // Crea un campo temporal 'consultas_realizadas_2026'
+    $set: {
+      consultas_realizadas_2026: {
+        // Es una lista creada a partir de filtrar 'consultas'
+        $filter: {
+          input: "$consultas",
+          as: "c",
+          cond: {
+            $and: [ // deben cumplir estos 3 requisitos
+              { $eq: ["$$c.estado", "Realizada"] },
+              { $gte: ["$$c.fecha", INICIO_ANIO] },
+              { $lt: ["$$c.fecha", INICIO_ANIO_SIGUIENTE] }
+            ]
+          }
+        }
+      }
+    }
+  },
+  // La variable temporal creada debe contener al menos una consulta
+  { $match: { "consultas_realizadas_2026.0": { $exists: true } } },
+  {
+    $lookup: {
+      from: "especialidades",
+      localField: "especialidad_id",
+      foreignField: "_id",
+      as: "especialidad"
+    }
+  },
+  { $unwind: "$especialidad" },
+  {
+    $project: {
+      _id: 0,
+      rut: 1,
+      medico: "$nombre",
+      especialidad: "$especialidad.nombre",
+      puntaje_especialidad: "$especialidad.puntaje",
+      cantidad_atenciones: { $size: "$consultas_realizadas_2026" }
+    }
+  },
+  { $sort: { medico: 1 } }
+]);
+
+/* ============================================================
+   CONSULTA 2
+   Medicos cuya especialidad tiene puntaje igual o superior a 200.
+   ============================================================ */
+
+use("clinica_privada");
+db.medicos.aggregate([
+  {
+    $lookup: {
+      from: "especialidades",
+      localField: "especialidad_id",
+      foreignField: "_id",
+      as: "especialidad"
+    }
+  },
+  { $unwind: "$especialidad" },
+  { $match: { "especialidad.puntaje": { $gte: 200 } } },
+  {
+    $project: {
+      _id: 0,
+      rut: 1,
+      medico: "$nombre",
+      especialidad: "$especialidad.nombre",
+      puntaje: "$especialidad.puntaje"
+    }
+  },
+  { $sort: { puntaje: -1, medico: 1 } }
+]);
+
+/* ============================================================
+   CONSULTA 3
+   Consultas no canceladas del año 2026.
+   ============================================================ */
+
+use("clinica_privada");
+db.medicos.aggregate([
+  { $unwind: "$consultas" },
+  {
+    $match: {
+      "consultas.fecha": {
+        $gte: INICIO_ANIO,
+        $lt: INICIO_ANIO_SIGUIENTE
+      },
+      "consultas.estado": { $in: ["Realizada", "Pendiente"] }
+    }
+  },
+  {
+    $lookup: {
+      from: "clinicas",
+      localField: "consultas.clinica_id",
+      foreignField: "id",
+      as: "clinica"
+    }
+  },
+  { $unwind: "$clinica" },
+  {
+    $project: {
+      _id: 0,
+      medico: "$nombre",
+      medico_rut: "$rut",
+      consulta_id: "$consultas.id",
+      paciente_rut: "$consultas.paciente_rut",
+      fecha: "$consultas.fecha",
+      estado: "$consultas.estado",
+      clinica: "$clinica.nombre"
+    }
+  },
+  { $sort: { fecha: 1 } }
+]);
