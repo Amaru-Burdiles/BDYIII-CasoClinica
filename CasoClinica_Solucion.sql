@@ -494,7 +494,7 @@ CREATE OR REPLACE PROCEDURE prc_generar_informe(
     p_pond_reg NUMBER
 )
 IS
-    -- Almacena la informacion del medico, filtrando por el año de la consulta
+    -- Almacena la informacion del medico, filtrando por el aï¿½o de la consulta
     CURSOR c_medicos(p_year NUMBER) IS 
         SELECT m.rut,
                m.dv,
@@ -529,7 +529,7 @@ BEGIN
     FOR reg_medico IN c_medicos(p_year) LOOP
         
         /*PUNTAJE EXPERIENCIA*/
-        -- Delega una funcion para calcularlo entregando los años de servicio
+        -- Delega una funcion para calcularlo entregando los aï¿½os de servicio
         reg_informe.ptje_experiencia := pkg_calc_puntaje.fn_experiencia(reg_medico.anios_exp);
         
         /*PUNTAJE ESPECIALIDAD*/
@@ -553,7 +553,7 @@ BEGIN
         prc_meta_consultas(reg_medico.cant_atenciones, reg_medico.rut, reg_informe.ptje_region, reg_informe.ptje_region);
         
         /*CALCULO RENDIMIENTO*/
-        -- Delega una funcion para calcular el indice integral de desempeño
+        -- Delega una funcion para calcular el indice integral de desempeï¿½o
         reg_informe.rendimiento := fn_rendimiento(
             reg_informe.ptje_experiencia, p_pond_exp,
             reg_informe.ptje_productividad, p_pond_pro,
@@ -582,6 +582,7 @@ BEGIN
             p_year
         );
     END LOOP;
+    COMMIT;
 END;
 
 
@@ -617,7 +618,6 @@ BEGIN
         v_ponderadores(4)
     );
     
-    COMMIT;
 END;
 
 /*===========
