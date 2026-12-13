@@ -116,6 +116,7 @@ INSERT INTO clasificacion_medico VALUES(3, 'Alto', 200, 274);
 /*============================
 -- Package Calculo Puntajes --
 =============================*/
+/* Codigos de error entre 20001 - 20010 */
 CREATE OR REPLACE PACKAGE pkg_calc_puntaje
 IS
     
@@ -137,7 +138,6 @@ IS
        Input: NUMBER; Output: NUMBER */
     FUNCTION fn_region(p_run_medico NUMBER)
     RETURN NUMBER;
-    
 END;
 
 /* IMPLEMENTACION */
@@ -152,6 +152,16 @@ IS
         INTO nombre, puntaje
         FROM especialidad es
         WHERE p_id = es.id;
+
+    EXCEPTION -- Try-Catch: el id dado no existe
+        WHEN NO_DATA_FOUND THEN
+            nombre := 'SIN ASIGNAR';
+            puntaje := 0;
+
+            pkg_insertar.prc_informe_errores(
+                -20001,
+                '[prc_especialidad]: No se encontró una especialidad para el id #'|| p_id
+            );
     END;
     
     -- EXPERIENCIA
@@ -167,9 +177,30 @@ IS
         INTO v_ptje_experiencia
         FROM puntajeexperiencia
         WHERE p_experiencia BETWEEN anios_inicio AND anios_fin;
-        
+
         -- Retorna el valor calculado
         RETURN v_ptje_experiencia;
+
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            pkg_insertar.prc_informe_errores(
+                -20002,
+                '[fn_experiencia]: La experiencia dada ('|| p_experiencia ||') está fuera de rango.'
+            );
+
+            -- Setea el puntaje minimo y lo retorna
+            v_ptje_experiencia := 0;
+            RETURN v_ptje_experiencia;
+
+        WHEN TOO_MANY_ROWS THEN
+            pkg_insertar.prc_informe_errores(
+                -20003,
+                '[fn_experiencia]: Multiples rangos coinciden con la experiencia dada ('|| p_experiencia ||').'
+            );
+
+            -- Setea ek puntaje minimo y lo retorna
+            v_ptje_experiencia := 0;
+            RETURN v_ptje_experiencia;
     END;
     
     -- PRODUCTIVIDAD
@@ -188,6 +219,25 @@ IS
         
         -- Retorna el puntaje calculado
         RETURN v_ptje_productividad;
+        
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            pkg_insertar.prc_informe_errores(
+                -20004,
+                '[fn_productividad]: '|| p_atenciones ||' atenciones está fuera de rango.'
+            );
+
+            v_ptje_productividad := 0;
+            RETURN v_ptje_productividad;
+        
+        WHEN TOO_MANY_ROWS THEN
+            pkg_insertar.prc_informe_errores(
+                -20005,
+                '[fn_productividad]: '|| p_atenciones ||' atenciones entra en más de un rango.'
+            );
+
+            v_ptje_productividad := 0;
+            RETURN v_ptje_productividad;
     END;
     
     -- REGION
@@ -199,16 +249,23 @@ IS
         
     BEGIN
         -- Obtiene el puntaje de region 
-        SELECT MAX(r.puntaje)
+        SELECT NVL(MAX(r.puntaje), 0)
         INTO v_ptje_region
         FROM region r JOIN clinica c ON (r.id = c.region_id)
                       JOIN consulta co ON (c.id = co.clinica_id)
         WHERE co.medico_rut = p_run_medico;
+    
+        -- Exception: Puntaje null
+        IF v_ptje_region = 0 THEN
+            pkg_insertar.prc_informe_errores(
+                -20006,
+                '[fn_region]: No se hayó al médico '|| p_run_medico ||'.'
+            );
+        END IF;
         
         -- Retorna el puntaje calculado
         RETURN v_ptje_region;
     END;
-    
 END;
 
 
@@ -258,7 +315,6 @@ IS
         -- Inserta el error en la tabla informe errores
         INSERT INTO informe_errores
             VALUES (seq_informe_errores.NEXTVAL, SYSDATE, v_codigo, v_mensaje);
-        
     END;
     
 
@@ -299,14 +355,15 @@ IS
                 p_periodo,
                 SYSDATE
             );
-        EXCEPTION -- Try-Catch: En caso que los datos esten duplicados
-            WHEN DUP_VAL_ON_INDEX THEN
-                -- Captura los datos del error
-                v_cod_error := SQLCODE;
-                v_msg_error := SQLERRM;
+    
+    EXCEPTION -- Try-Catch: En caso que los datos esten duplicados
+        WHEN DUP_VAL_ON_INDEX THEN
+            -- Captura los datos del error
+            v_cod_error := SQLCODE;
+            v_msg_error := SQLERRM;
                 
-                -- Guarda el error
-                prc_informe_errores(v_cod_error, v_msg_error);
+            -- Guarda el error
+            prc_informe_errores(v_cod_error, v_msg_error);
     END;
     
     
@@ -330,8 +387,7 @@ IS
             
             -- Delega la insercion al informe error
             prc_informe_errores(v_cod_error, v_msg_error);
-    END;
-    
+    END; 
 END;
 
 
@@ -366,6 +422,7 @@ END;
 /*======================
 -- Funcion Almacenada --
 ======================*/
+/* Codigos de error entre 20011 y 20012 */
 CREATE OR REPLACE FUNCTION fn_clasificar_medico(p_rendimiento NUMBER)
 RETURN VARCHAR
 IS
@@ -378,9 +435,28 @@ BEGIN
     INTO v_clasificacion
     FROM clasificacion_medico
     WHERE p_rendimiento BETWEEN limite_inferior AND limite_superior;
-    
+
     -- Retorna el valor obtenido
     RETURN v_clasificacion;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        pkg_insertar.prc_informe_errores(
+            -20011,
+            '[fn_clasificar_medico]: El rendimiento '|| p_rendimiento ||' está fuera de rango.'
+        );
+        
+        v_clasificacion := 'FUERA DE RANGO';
+        RETURN v_clasificacion;
+    
+    WHEN TOO_MANY_ROWS THEN
+        pkg_insertar.prc_informe_errores(
+            -20012,
+            '[fn_clasificar_medico]: Más de una clasificación coincide con el rendimiento '|| p_rendimiento ||'.'
+        );
+
+        v_clasificacion := 'INDEFINIDO';
+        RETURN v_clasificacion;
 END;
 
 
@@ -388,7 +464,8 @@ END;
 /*=========================
 -- Trigger Regla Negocio --
 =========================*/
-CREATE OR REPLACE TRIGGER trg_sin_consultas
+/* Codigos de error entre 20000 */
+CREATE OR REPLACE TRIGGER trg_i
 BEFORE INSERT
 ON informe_rendimiento
 FOR EACH ROW
@@ -398,8 +475,8 @@ DECLARE
     v_msg_error informe_errores.descripcion_error%TYPE;
     
 BEGIN
-    IF :NEW.cant_atenciones = 0 THEN
-        RAISE_APPLICATION_ERROR(-20001, 'El medico no posee atenciones realizadas durante el periodo de analisis.');
+    IF :NEW. = 0 THEN
+            RAISE_APPLICATION_ERROR(-20000, 'El medico no posee atenciones realizadas durante el periodo de analisis.');
     END IF;
     
 EXCEPTION
@@ -434,6 +511,7 @@ END;
 /*============================
 -- Procedimiento Almacenado --
 ============================*/
+/* Codigos de error 20013 */
 CREATE OR REPLACE PROCEDURE prc_meta_consultas(
     p_consultas NUMBER,
     p_rut_medico NUMBER,
@@ -470,15 +548,29 @@ BEGIN
     FROM clinica cli
     WHERE cli.id = v_clinica;
 
-    -- Determina si la cantidad de consultas es inferior al 80% de la meta 
-    IF (p_consultas / v_meta) < (v_meta * 0.8) THEN
-        -- Reduce el puntaje
-        p_new_ptje_region := p_old_ptje_region - (p_old_ptje_region * 0.05);
     
-    ELSE
-        -- Mantiene el puntaje actual
-        p_new_ptje_region := p_old_ptje_region;
-    END IF;
+    CASE
+        -- Evita posibles divisiones por cero
+        WHEN v_meta =< 0 THEN
+            -- Mantiene el puntaje actual
+            p_new_ptje_region := p_old_ptje_region;
+
+        -- Determina si la cantidad de consultas es inferior al 80% de la meta 
+        WHEN (p_consultas / v_meta) < (v_meta * 0.8) THEN
+            -- Reduce el puntaje
+            p_new_ptje_region := p_old_ptje_region - (p_old_ptje_region * 0.05);
+    
+        ELSE
+            -- Mantiene el puntaje actual
+            p_new_ptje_region := p_old_ptje_region;
+    END CASE;
+
+    EXCEPTION -- Try-Catch: Error en subconsulta
+        WHEN NO_DATA_FOUND THEN
+            pkg_insertar.informe_errores(
+                -20013,
+                '[prc_meta_consultas]: El medico dado ('|| p_rut_medico ||') no pertenece a ninguna clinica.'
+            );
 END;
 
 
