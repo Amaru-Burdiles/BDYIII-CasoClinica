@@ -116,7 +116,7 @@ INSERT INTO clasificacion_medico VALUES(3, 'Alto', 200, 274);
 /*============================
 -- Package Calculo Puntajes --
 =============================*/
-/* Codigos de error entre 20001 - 20010 */
+/* Codigos de error entre 20002 - 20007 */
 CREATE OR REPLACE PACKAGE pkg_calc_puntaje
 IS
     
@@ -159,7 +159,7 @@ IS
             puntaje := 0;
 
             pkg_insertar.prc_informe_errores(
-                -20001,
+                -20002,
                 '[prc_especialidad]: No se encontró una especialidad para el id #'|| p_id
             );
     END;
@@ -184,7 +184,7 @@ IS
     EXCEPTION
         WHEN NO_DATA_FOUND THEN
             pkg_insertar.prc_informe_errores(
-                -20002,
+                -20003,
                 '[fn_experiencia]: La experiencia dada ('|| p_experiencia ||') está fuera de rango.'
             );
 
@@ -194,7 +194,7 @@ IS
 
         WHEN TOO_MANY_ROWS THEN
             pkg_insertar.prc_informe_errores(
-                -20003,
+                -20004,
                 '[fn_experiencia]: Multiples rangos coinciden con la experiencia dada ('|| p_experiencia ||').'
             );
 
@@ -223,7 +223,7 @@ IS
     EXCEPTION
         WHEN NO_DATA_FOUND THEN
             pkg_insertar.prc_informe_errores(
-                -20004,
+                -20005,
                 '[fn_productividad]: '|| p_atenciones ||' atenciones está fuera de rango.'
             );
 
@@ -232,7 +232,7 @@ IS
         
         WHEN TOO_MANY_ROWS THEN
             pkg_insertar.prc_informe_errores(
-                -20005,
+                -20006,
                 '[fn_productividad]: '|| p_atenciones ||' atenciones entra en más de un rango.'
             );
 
@@ -258,7 +258,7 @@ IS
         -- Exception: Puntaje null
         IF v_ptje_region = 0 THEN
             pkg_insertar.prc_informe_errores(
-                -20006,
+                -20007,
                 '[fn_region]: No se hayó al médico '|| p_run_medico ||'.'
             );
         END IF;
@@ -446,7 +446,7 @@ EXCEPTION
             '[fn_clasificar_medico]: El rendimiento '|| p_rendimiento ||' está fuera de rango.'
         );
         
-        v_clasificacion := 'FUERA DE RANGO';
+        v_clasificacion := 'INDEFINIDA';
         RETURN v_clasificacion;
     
     WHEN TOO_MANY_ROWS THEN
@@ -455,7 +455,7 @@ EXCEPTION
             '[fn_clasificar_medico]: Más de una clasificación coincide con el rendimiento '|| p_rendimiento ||'.'
         );
 
-        v_clasificacion := 'INDEFINIDO';
+        v_clasificacion := 'INDEFINIDA';
         RETURN v_clasificacion;
 END;
 
@@ -464,8 +464,8 @@ END;
 /*=========================
 -- Trigger Regla Negocio --
 =========================*/
-/* Codigos de error entre 20000 */
-CREATE OR REPLACE TRIGGER trg_i
+/* Codigos de error 20000 y 20001 */
+CREATE OR REPLACE TRIGGER trg_validar_informe
 BEFORE INSERT
 ON informe_rendimiento
 FOR EACH ROW
@@ -475,8 +475,18 @@ DECLARE
     v_msg_error informe_errores.descripcion_error%TYPE;
     
 BEGIN
-    IF :NEW. = 0 THEN
-            RAISE_APPLICATION_ERROR(-20000, 'El medico no posee atenciones realizadas durante el periodo de analisis.');
+    IF :NEW.clasificacion = 'INDEFINIDA' THEN
+        -- Detiene el insert por error critico en la clasificación
+        RAISE_APPLICATION_ERROR(
+            -20000,
+            '[ERROR]: No se pudo generar el informe para el médico '|| :NEW.rut ||' debido a errores durante el análisis.'
+        );
+    ELSE IF :NEW.ptje_experiencia = 0 OR :NEW.ptje_productividad = 0 OR :NEW.ptje_especialidad = 0 OR :NEW.ptje_region = 0 THEN
+        -- Guarda una advertencia en la tabla errores, pero no detiene el flujo
+        pkg_insertar.prc_informe_errores(
+            -20001,
+            '[ADVERTENCIA]: Se detectaron posibles errores en el informe para el medico '|| :NEW.rut ||' se advierte discreción en su lectura.'
+        );
     END IF;
     
 EXCEPTION
