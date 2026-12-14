@@ -113,6 +113,129 @@ INSERT INTO clasificacion_medico VALUES(3, 'Alto', 200, 274);
 
 /* -------------------------- DESARROLLO LOGICA ----------------------------- */
 
+/*=============================
+-- Package Insertar Registro --
+=============================*/
+CREATE OR REPLACE PACKAGE pkg_insertar
+IS
+    /* Inserta registros al Informe Rendimiento
+       Input: ; Output: Void */
+    PROCEDURE prc_informe_rendimiento(
+        p_rut VARCHAR,
+        p_nombre VARCHAR,
+        p_especialidad VARCHAR,
+        p_anios_exp NUMBER,
+        p_cant_atenciones NUMBER,
+        p_ptje_experiencia NUMBER,
+        p_ptje_productividad NUMBER,
+        p_ptje_especialidad NUMBER,
+        p_ptje_region NUMBER,
+        p_rendimiento NUMBER,
+        p_clasificacion VARCHAR,
+        p_periodo NUMBER
+    );
+    
+    
+    
+    /* Inserta registros a la bitacora de consultas canceladas 
+       Input: NUMBER; Output: Void */
+    PROCEDURE prc_consulta_cancelada(p_id_consulta NUMBER);
+
+
+    /* Inserta registros al Informe errores
+       Input: NUMBER, VARCHAR; Output: Void */
+    PROCEDURE prc_informe_errores(v_codigo NUMBER, v_mensaje VARCHAR);
+
+END;
+
+/* IMPLEMENTACION */
+CREATE OR REPLACE PACKAGE BODY pkg_insertar
+IS 
+    -- INFORME ERRORES
+    PROCEDURE prc_informe_errores(v_codigo NUMBER, v_mensaje VARCHAR)
+    IS
+    BEGIN
+        -- Inserta el error en la tabla informe errores
+        INSERT INTO informe_errores
+            VALUES (seq_informe_errores.NEXTVAL, SYSDATE, v_codigo, v_mensaje);
+    END;
+    
+
+    -- INFORME RENDIMIENTO
+    PROCEDURE prc_informe_rendimiento(
+        p_rut VARCHAR,
+        p_nombre VARCHAR,
+        p_especialidad VARCHAR,
+        p_anios_exp NUMBER,
+        p_cant_atenciones NUMBER,
+        p_ptje_experiencia NUMBER,
+        p_ptje_productividad NUMBER,
+        p_ptje_especialidad NUMBER,
+        p_ptje_region NUMBER,
+        p_rendimiento NUMBER,
+        p_clasificacion VARCHAR,
+        p_periodo NUMBER
+    )
+    IS
+        -- Almacena el codigo y mensaje del error
+        v_cod_error NUMBER;
+        v_msg_error informe_errores.descripcion_error%TYPE;
+        
+    BEGIN
+        -- Inserta un ragistro en la tabla informe rendimiento
+        INSERT INTO informe_rendimiento VALUES (
+                p_rut,
+                p_nombre,
+                p_especialidad,
+                p_anios_exp,
+                p_cant_atenciones,
+                p_ptje_experiencia,
+                p_ptje_productividad,
+                p_ptje_especialidad,
+                p_ptje_region,
+                p_rendimiento,
+                p_clasificacion,
+                p_periodo,
+                SYSDATE
+            );
+    
+    EXCEPTION -- Try-Catch: En caso que los datos esten duplicados
+        WHEN DUP_VAL_ON_INDEX THEN
+            -- Captura los datos del error
+            v_cod_error := SQLCODE;
+            v_msg_error := SQLERRM;
+                
+            -- Guarda el error
+            prc_informe_errores(v_cod_error, v_msg_error);
+    END;
+    
+    
+    -- CONSULTA CANCELADA
+    PROCEDURE prc_consulta_cancelada(p_id_consulta NUMBER)
+    IS  
+        -- Almacena el codigo y mensaje del error
+        v_cod_error NUMBER;
+        v_msg_error informe_errores.descripcion_error%TYPE;
+        
+    BEGIN
+        -- Inserta el registro en la bitacora
+        INSERT INTO bitacora_cancelacion
+            VALUES(p_id_consulta, SYSDATE, USER);
+        
+    EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+            -- Captura la info del error
+            v_cod_error := SQLCODE();
+            v_msg_error := SQLERRM();
+            
+            -- Delega la insercion al informe error
+            prc_informe_errores(v_cod_error, v_msg_error);
+    END; 
+END;
+
+
+
+
 /*============================
 -- Package Calculo Puntajes --
 =============================*/
@@ -270,127 +393,6 @@ END;
 
 
 
-/*=============================
--- Package Insertar Registro --
-=============================*/
-CREATE OR REPLACE PACKAGE pkg_insertar
-IS
-    /* Inserta registros al Informe Rendimiento
-       Input: ; Output: Void */
-    PROCEDURE prc_informe_rendimiento(
-        p_rut VARCHAR,
-        p_nombre VARCHAR,
-        p_especialidad VARCHAR,
-        p_anios_exp NUMBER,
-        p_cant_atenciones NUMBER,
-        p_ptje_experiencia NUMBER,
-        p_ptje_productividad NUMBER,
-        p_ptje_especialidad NUMBER,
-        p_ptje_region NUMBER,
-        p_rendimiento NUMBER,
-        p_clasificacion VARCHAR,
-        p_periodo NUMBER
-    );
-    
-    
-    
-    /* Inserta registros a la bitacora de consultas canceladas 
-       Input: NUMBER; Output: Void */
-    PROCEDURE prc_consulta_cancelada(p_id_consulta NUMBER);
-
-
-    /* Inserta registros al Informe errores
-       Input: NUMBER, VARCHAR; Output: Void */
-    PROCEDURE prc_informe_errores(v_codigo NUMBER, v_mensaje VARCHAR);
-
-END;
-
-/* IMPLEMENTACION */
-CREATE OR REPLACE PACKAGE BODY pkg_insertar
-IS 
-    -- INFORME ERRORES
-    PROCEDURE prc_informe_errores(v_codigo NUMBER, v_mensaje VARCHAR)
-    IS
-    BEGIN
-        -- Inserta el error en la tabla informe errores
-        INSERT INTO informe_errores
-            VALUES (seq_informe_errores.NEXTVAL, SYSDATE, v_codigo, v_mensaje);
-    END;
-    
-
-    -- INFORME RENDIMIENTO
-    PROCEDURE prc_informe_rendimiento(
-        p_rut VARCHAR,
-        p_nombre VARCHAR,
-        p_especialidad VARCHAR,
-        p_anios_exp NUMBER,
-        p_cant_atenciones NUMBER,
-        p_ptje_experiencia NUMBER,
-        p_ptje_productividad NUMBER,
-        p_ptje_especialidad NUMBER,
-        p_ptje_region NUMBER,
-        p_rendimiento NUMBER,
-        p_clasificacion VARCHAR,
-        p_periodo NUMBER
-    )
-    IS
-        -- Almacena el codigo y mensaje del error
-        v_cod_error NUMBER;
-        v_msg_error informe_errores.descripcion_error%TYPE;
-        
-    BEGIN
-        -- Inserta un ragistro en la tabla informe rendimiento
-        INSERT INTO informe_rendimiento VALUES (
-                p_rut,
-                p_nombre,
-                p_especialidad,
-                p_anios_exp,
-                p_cant_atenciones,
-                p_ptje_experiencia,
-                p_ptje_productividad,
-                p_ptje_especialidad,
-                p_ptje_region,
-                p_rendimiento,
-                p_clasificacion,
-                p_periodo,
-                SYSDATE
-            );
-    
-    EXCEPTION -- Try-Catch: En caso que los datos esten duplicados
-        WHEN DUP_VAL_ON_INDEX THEN
-            -- Captura los datos del error
-            v_cod_error := SQLCODE;
-            v_msg_error := SQLERRM;
-                
-            -- Guarda el error
-            prc_informe_errores(v_cod_error, v_msg_error);
-    END;
-    
-    
-    -- CONSULTA CANCELADA
-    PROCEDURE prc_consulta_cancelada(p_id_consulta NUMBER)
-    IS  
-        -- Almacena el codigo y mensaje del error
-        v_cod_error NUMBER;
-        v_msg_error informe_errores.descripcion_error%TYPE;
-        
-    BEGIN
-        -- Inserta el registro en la bitacora
-        INSERT INTO bitacora_cancelacion
-            VALUES(p_id_consulta, SYSDATE, USER);
-        
-    EXCEPTION
-        WHEN DUP_VAL_ON_INDEX THEN
-            -- Captura la info del error
-            v_cod_error := SQLCODE();
-            v_msg_error := SQLERRM();
-            
-            -- Delega la insercion al informe error
-            prc_informe_errores(v_cod_error, v_msg_error);
-    END; 
-END;
-
-
 
 /*======================
 -- Funcion Almacenada --
@@ -475,19 +477,19 @@ DECLARE
     v_msg_error informe_errores.descripcion_error%TYPE;
     
 BEGIN
-    IF :NEW.clasificacion = 'INDEFINIDA' THEN
+    CASE WHEN :NEW.clasificacion = 'INDEFINIDA' THEN
         -- Detiene el insert por error critico en la clasificación
         RAISE_APPLICATION_ERROR(
             -20000,
             '[ERROR]: No se pudo generar el informe para el médico '|| :NEW.rut ||' debido a errores durante el análisis.'
         );
-    ELSE IF :NEW.ptje_experiencia = 0 OR :NEW.ptje_productividad = 0 OR :NEW.ptje_especialidad = 0 OR :NEW.ptje_region = 0 THEN
+    WHEN :NEW.ptje_experiencia = 0 OR :NEW.ptje_productividad = 0 OR :NEW.ptje_especialidad = 0 OR :NEW.ptje_region = 0 THEN
         -- Guarda una advertencia en la tabla errores, pero no detiene el flujo
         pkg_insertar.prc_informe_errores(
             -20001,
             '[ADVERTENCIA]: Se detectaron posibles errores en el informe para el medico '|| :NEW.rut ||' se advierte discreción en su lectura.'
         );
-    END IF;
+    END CASE;
     
 EXCEPTION
     WHEN OTHERS THEN
@@ -561,7 +563,7 @@ BEGIN
     
     CASE
         -- Evita posibles divisiones por cero
-        WHEN v_meta =< 0 THEN
+        WHEN v_meta <= 0 THEN
             -- Mantiene el puntaje actual
             p_new_ptje_region := p_old_ptje_region;
 
@@ -577,7 +579,7 @@ BEGIN
 
     EXCEPTION -- Try-Catch: Error en subconsulta
         WHEN NO_DATA_FOUND THEN
-            pkg_insertar.informe_errores(
+            pkg_insertar.prc_informe_errores(
                 -20013,
                 '[prc_meta_consultas]: El medico dado ('|| p_rut_medico ||') no pertenece a ninguna clinica.'
             );
